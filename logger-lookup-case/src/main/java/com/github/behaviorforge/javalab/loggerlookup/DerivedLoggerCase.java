@@ -1,4 +1,4 @@
-package lab.lookup.cases;
+package com.github.behaviorforge.javalab.loggerlookup;
 
 import java.lang.invoke.MethodHandles;
 

@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Java Lab: Both examples",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "up", "--abort-on-container-failure", "--build", "--quiet-build", "logger${input:jdk}", "java${input:jdk}"],
+      "group": { "kind": "build", "isDefault": true },
+      "runOptions": { "reevaluateOnRerun": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Java Lab: Logger lookup",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "run", "--rm", "--build", "--quiet-build", "logger${input:jdk}"],
+      "runOptions": { "reevaluateOnRerun": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Java Lab: Println atomicity",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "run", "--rm", "--build", "--quiet-build", "java${input:jdk}"],
+      "runOptions": { "reevaluateOnRerun": false },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "jdk",
+      "type": "pickString",
+      "description": "Choose a Java version",
+      "options": ["11", "17", "21", "25"],
+      "default": "21"
+    }
+  ]
+}
