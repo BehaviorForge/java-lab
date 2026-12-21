@@ -1,116 +1,94 @@
-# Can another thread split a println() line?
+# Can another thread interrupt System.out.println()?
 
-[Mix](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/Mix.java)
-starts two writers in one JVM. The main thread prints 16 lines with one
-`System.out.println(line)` per line. Each string contains 262,144 A's between
-`[` and `]`. A second thread writes 10,000 `<RAW>` markers with line endings.
+[One thread](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/LongLineWriter.java) prints 16 long lines, one call per line.
 
-- **Shared** uses `System.out.println("<RAW>")` for each marker.
-- **Raw** writes the marker bytes through a `FileOutputStream` on `FileDescriptor.out`.
+```java
+String line = "[" + "A".repeat(262144) + "]";
+System.out.println(line);
+```
 
-The main thread waits for the first marker. Scheduling determines how much the writers overlap.
+A second thread writes `<MARKER>` followed by a newline 10,000 times to the same stdout.
+The two runs differ in how this thread writes each marker.
 
-## Run in your browser
-
-[Open in GitHub Codespaces](https://codespaces.new/BehaviorForge/java-lab)
-and select **Terminal → Run Task → Java Lab: Println atomicity**.
-Choose a JDK version and read the report in the terminal.
-Use **Tasks: Rerun Last Task** to repeat the run on the same JDK.
+- [PrintlnMarkerWriter](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/PrintlnMarkerWriter.java) calls `System.out.println("<MARKER>")`.
+- [FileOutputStreamMarkerWriter](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/FileOutputStreamMarkerWriter.java) calls `stdout.write(marker)` on a `FileOutputStream` opened on `FileDescriptor.out`.
 
 ## Run with Docker
 
-Use Docker Compose on Linux or Docker Desktop on macOS, including Apple Silicon.
-From the repository root, choose one service or run all four.
+From the repository root on Linux or macOS with Docker Compose, run
 
 ```bash
-docker compose run --rm java21
-docker compose run --rm java17
-docker compose up
+docker compose run --rm --build java21
 ```
 
-The other services are `java11` and `java25`. The first run downloads the
-Temurin JDK images and compiles inside Docker. After editing the sources,
-use `docker compose up --build`. No host JDK is required.
+Replace `21` with `11`, `17` or `25`, or run `docker compose up --build` for all four.
+No local JDK is required.
+
+## Example output
+
+One run on macOS arm64 with Zulu JDK 21 produced this output.
+
+```text
+Java 21.0.9+10-LTS | Marker writer: System.out.println
+Line interruption detected: NO
+Java 21.0.9+10-LTS | Marker writer: FileOutputStream.write
+Line interruption detected: YES
+```
+
+**YES** means a marker interrupted a line. The checker prints only the verdict
+for each writer. Here is a short excerpt captured directly from the pipe.
+
+```text
+AAAAAAAA<MARKER>
+AAAAAAAA
+```
+
+**NO** means all 16 lines arrived intact in this run. Try again. Thread scheduling
+and pipe buffering can change the result.
+
+## Why can this happen?
+
+OpenJDK 21 serializes writes through the same [PrintStream](https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/io/PrintStream.java)
+with a per-instance lock. A long `println()` can take several OS writes.
+The separate `FileOutputStream` bypasses that lock, so it can write between chunks.
+
+The [Java API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html#println(java.lang.String))
+does not guarantee atomicity against other writers to the descriptor.
+
+<details>
+<summary>How the check works and which locks OpenJDK uses</summary>
+
+[OutputChecker](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/OutputChecker.java) reads stdout through a pipe.
+It compares each line with the original string, including the brackets.
+A marker just before the final newline also breaks the match. The checker
+verifies all 10,000 markers and removes them to confirm the original data is intact.
+A write failure, damaged output or an interruption with two calls through the same
+`System.out` fails the experiment.
+
+A plain OpenJDK 21 PrintStream normally uses [InternalLock](https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/jdk/internal/misc/InternalLock.java),
+backed by ReentrantLock. Subclasses can behave differently. The corresponding
+String paths in [11](https://github.com/openjdk/jdk11u/blob/master/src/java.base/share/classes/java/io/PrintStream.java),
+[17](https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/io/PrintStream.java)
+and [25](https://github.com/openjdk/jdk25u/blob/master/src/java.base/share/classes/java/io/PrintStream.java)
+use the instance monitor.
+
+</details>
+
+## Run in your browser
+
+[Open in GitHub Codespaces](https://codespaces.new/BehaviorForge/java-lab).
+Choose **Terminal → Run Task → Java Lab: Println atomicity** and select a JDK.
 
 ## Run locally
 
-From the repository root on Linux or macOS with JDK 11+ on PATH, run
+From the repository root in Bash or Zsh on Linux or macOS with JDK 11+, run
 
 ```bash
 cd println-atomicity
 classes=$(mktemp -d)
-javac -d "$classes" src/main/java/com/github/behaviorforge/javalab/printlnatomicity/*.java &&
-  java -cp "$classes" com.github.behaviorforge.javalab.printlnatomicity.Check
+pkg=com.github.behaviorforge.javalab.printlnatomicity
+javac -d "$classes" src/main/java/com/github/behaviorforge/javalab/printlnatomicity/*.java
+set -o pipefail
+java -cp "$classes" $pkg.PrintlnMarkerWriter | java -cp "$classes" $pkg.OutputChecker System.out.println
+java -cp "$classes" $pkg.FileOutputStreamMarkerWriter | java -cp "$classes" $pkg.OutputChecker FileOutputStream.write
 ```
-
-[Check](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/Check.java)
-starts a fresh JVM for each mode using the same Java installation and classpath.
-It drains the child's stdout pipe before waiting for its exit. Stderr stays separate.
-Only the report reaches the terminal.
-
-## Observations
-
-One Docker run on Linux arm64 under Colima produced this report.
-
-```text
-Java 21.0.13.1+2-LTS
-
-SHARED
-Intact lines: 16/16
-Split lines: 0/16
-Markers: 10000
-
-RAW
-Intact lines: 13/16
-Split lines: 3/16
-Markers: 10000
-First interruption:
-AAAAAAAA(<RAW>\n x 574)AAAAAAAA
-```
-
-The excerpt groups 574 consecutive markers. Each interrupted line counts once,
-even if it contains several groups. Here are split counts from three runs per JDK.
-The first Docker run also ran the logger case.
-
-| Environment | Java runtime | Shared splits out of 16 | Raw splits out of 16 |
-| --- | --- | --- | --- |
-| Linux arm64, Temurin | 11.0.33.1+1 | 0, 0, 0 | 2, 1, 1 |
-| Linux arm64, Temurin | 17.0.21.1+2 | 0, 0, 0 | 1, 4, 1 |
-| Linux arm64, Temurin | 21.0.13.1+2-LTS | 0, 0, 0 | 2, 2, 2 |
-| Linux arm64, Temurin | 25.0.5.1+2-LTS | 0, 0, 0 | 1, 2, 1 |
-| macOS arm64, Corretto | 11.0.26+4-LTS | 0, 0, 0 | 3, 3, 5 |
-| macOS arm64, Homebrew | 11.0.29+0 | 0, 0, 0 | 3, 7, 5 |
-| macOS arm64, Homebrew | 17.0.17+0 | 0, 0, 0 | 12, 5, 6 |
-| macOS arm64, Zulu | 21.0.9+10-LTS | 0, 0, 0 | 12, 16, 4 |
-| macOS arm64, Homebrew | 25.0.1 | 0, 0, 0 | 5, 4, 5 |
-
-## What the checker measures
-
-The checker removes complete markers from a copy and verifies the marker count
-and the entire remaining payload. It then checks each bracketed string **in the
-original data**, including the line ending. A marker between `]` and the newline
-counts as a split. A marker after the newline does not.
-
-A failed child, a write error, missing markers, damaged data or a shared split
-fails the run. A raw run with zero splits succeeds and reports that none were
-observed. Try again to sample a different schedule.
-
-## Why this can happen
-
-OpenJDK 21 serializes writes through the same PrintStream with a per-instance lock.
-For a plain [PrintStream in JDK 21](https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/java/io/PrintStream.java),
-the default path uses [InternalLock](https://github.com/openjdk/jdk/blob/jdk-21%2B35/src/java.base/share/classes/jdk/internal/misc/InternalLock.java),
-backed by a ReentrantLock. Subclasses can take a different path.
-The corresponding String paths in [JDK 11](https://github.com/openjdk/jdk11u/blob/master/src/java.base/share/classes/java/io/PrintStream.java),
-[JDK 17](https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/io/PrintStream.java)
-and [JDK 25](https://github.com/openjdk/jdk25u/blob/master/src/java.base/share/classes/java/io/PrintStream.java)
-use the instance monitor.
-
-A single call can involve several OS writes as Java encodes and flushes the text.
-A separate FileOutputStream can write to the same descriptor without acquiring
-the PrintStream lock. The pipe can therefore receive marker bytes between chunks.
-
-The [println(String) contract](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html#println(java.lang.String))
-does not guarantee one OS write or isolation from other writers to the descriptor.
-The reader's speed, buffering, pipe capacity and scheduling all affect interleaving.
-These counts neither prove atomicity nor predict behavior on a terminal or file.

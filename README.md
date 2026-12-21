@@ -38,9 +38,9 @@ One thread prints a long line in a single `System.out.println(line)` call. Anoth
 <details>
 <summary>Compare the two writers</summary>
 
-In **shared** mode both threads use the same print stream. The checker expects all 16 lines to stay intact. In **raw** mode the second thread writes bytes directly to the file descriptor. A marker can land between chunks of a line.
+With `System.out.println`, both threads use the same print stream. With `FileOutputStream.write`, the second thread writes directly to stdout and can interrupt a line.
 
-Run it a few times. Zero raw splits is a valid observation for one schedule. The [checker](println-atomicity/README.md#what-the-checker-measures) verifies all 10,000 markers and the complete payload in each mode.
+Look for `Line interruption detected: YES` in the [output](println-atomicity/README.md#example-output). A `NO` only describes this run.
 
 </details>
 
