@@ -1,55 +1,62 @@
-# logger-lookup-case
+# Which class gives an inherited logger its name?
 
-## Motivation
-
-What happens when you use `MethodHandles.lookup().lookupClass()` to name your logger, and what breaks your intuition once inheritance gets involved?
-
-Consider this shape first:
+A single `DerivedLoggerCase` object has two logger fields. One is initialized
+in its abstract superclass, the other in the subclass. Both use the same expression.
 
 ```java
-abstract class BaseLoggerCase {
-   protected final Logger baseLogger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-}
-
-final class DerivedLoggerCase extends BaseLoggerCase {
-   private final Logger implementationLogger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-
-   void logBoth() {
-      baseLogger.info("from base logger");
-      implementationLogger.info("from implementation logger");
-   }
-}
+LoggerFactory.getLogger(MethodHandles.lookup().lookupClass())
 ```
 
-Which class names do you expect to show up in the logs?
+## Run from the repository root
 
-```text
-[main] INFO lab.lookup.cases.BaseLoggerCase - from base logger
-[main] INFO lab.lookup.cases.DerivedLoggerCase - from implementation logger
+[Open in GitHub Codespaces](https://codespaces.new/BehaviorForge/java-lab)
+and select **Terminal → Run Task → Java Lab: Logger lookup**.
+Pick Java 11, 17, 21 or 25. Use **Tasks: Rerun Last Task** to repeat the run
+on the same JDK after saving changes.
+
+With Docker Compose and no local JDK or Maven required, run
+
+```bash
+docker compose run --rm --build logger21
 ```
 
-If that is not what your intuition predicted, review the code and run the module to prove it to yourself.
+Choose `logger11`, `logger17`, `logger21` or `logger25`. The original `logger`
+service also runs Java 21. Docker caches the SLF4J dependencies separately
+and uses the selected JDK to compile and run the example.
 
-`MethodHandles.lookup().lookupClass()` returns the class where the call site is declared, not the runtime class of the instance.
-
-This becomes confusing with logger initialization in inheritance hierarchies:
-
-- A logger created in an abstract base class gets the base class name.
-- Even when accessed from a concrete implementation instance, that inherited logger still keeps the base class name.
-- A logger created directly in the implementation gets the implementation class name.
-
-This module isolates that behavior in minimal tests so the naming difference is easy to see.
-
-## Demonstrated scenarios
-
-1. Abstract base + implementation with two loggers:
-   - `baseLogger` declared in `BaseLoggerCase`.
-   - `implementationLogger` declared in `DerivedLoggerCase`.
-2. Normal class with a single logger:
-   - `logger` declared in `NormalLoggerCase`.
-
-## Run this case
+With JDK 11+ and Maven, run
 
 ```bash
 mvn -pl logger-lookup-case test
 ```
+
+Maven runs the same [main method](src/main/java/com/github/behaviorforge/javalab/loggerlookup/LoggerNameBehavior.java)
+during the test phase. You can also run it directly from your IDE. It compares
+each logger's name with the expected class name and exits with an error on a mismatch.
+
+## What to look for
+
+The first check uses a standalone `NormalLoggerCase` as a control.
+Compare the next two checks from a Docker run on Temurin 21.0.13.1+2-LTS.
+
+```text
+DerivedLoggerCase.baseLogger declared in BaseLoggerCase
+  Expected  com.github.behaviorforge.javalab.loggerlookup.BaseLoggerCase
+  Actual    com.github.behaviorforge.javalab.loggerlookup.BaseLoggerCase
+[main] INFO com.github.behaviorforge.javalab.loggerlookup.BaseLoggerCase - Message from DerivedLoggerCase.baseLogger
+
+DerivedLoggerCase.implementationLogger declared in DerivedLoggerCase
+  Expected  com.github.behaviorforge.javalab.loggerlookup.DerivedLoggerCase
+  Actual    com.github.behaviorforge.javalab.loggerlookup.DerivedLoggerCase
+[main] INFO com.github.behaviorforge.javalab.loggerlookup.DerivedLoggerCase - Message from DerivedLoggerCase.implementationLogger
+PASS 3/3. The same DerivedLoggerCase instance has two logger names.
+```
+
+[MethodHandles.lookup()](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/invoke/MethodHandles.html#lookup())
+identifies its caller. The inherited field's initializer executes in
+`BaseLoggerCase`, even when constructing a `DerivedLoggerCase`. Moving the
+lookup into a helper would change the caller to that helper.
+
+SLF4J uses the supplied class to name the logger. The log prefix depends on
+the backend and thread. This example uses SLF4J Simple and checks `getName()`
+directly, so it also works when Maven changes the thread name.

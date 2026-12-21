@@ -1,0 +1,9 @@
+{
+  "name": "java-lab",
+  "image": "mcr.microsoft.com/devcontainers/universal:6-noble",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}
