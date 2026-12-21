@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<title>Java Lab — reproducible Java experiments</title>
+<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="24" height="24"><circle cx="2" cy="2" r="1.7" fill="#c6bda8"/></pattern></defs>
+<rect width="1280" height="640" fill="#f3eddf"/>
+<path d="M715 52H1220V588H715Z" fill="url(#grid)"/>
+<circle cx="965" cy="319" r="224" fill="#e9ddc7"/>
+<circle cx="965" cy="319" r="237" fill="none" stroke="#bcaf99" stroke-width="2" stroke-dasharray="4 10"/>
+<g transform="translate(703 60) scale(4.1)"><g stroke="#282c29" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M51 31 V51 L22 94 Q15 107 31 107 H97 Q112 107 105 94 L77 51 V31 Z" fill="#f3eddf"/>
+    <path d="M39 69 Q51 62 65 68 Q79 74 89 69 L105 94 Q112 107 97 107 H31 Q15 107 22 94 Z" fill="#343a36"/>
+    <path d="M46 23 H82 Q86 23 86 28 Q86 33 82 33 H46 Q42 33 42 28 Q42 23 46 23 Z" fill="#c88656"/>
+    <path d="M61 43 V51 M58 58 L55 58" stroke-width="4"/>
+    <g transform="rotate(-35 64 87)">
+      <ellipse cx="64" cy="87" rx="16" ry="10" fill="#c88656" stroke="none"/>
+      <path d="M48 87 C62 77 66 97 80 87" stroke="#343a36" stroke-width="3.5"/>
+    </g>
+    <path d="M32 43 L24 39 M32 55 L23 57 M40 34 L37 26" stroke="#ae5029"/>
+  </g>
+</g>
+<g fill="#242c27" font-family="Avenir Next">
+<text x="82" y="100" fill="#a94722" font-size="26" font-weight="bold">BEHAVIORFORGE</text>
+<text x="76" y="212" font-size="111" font-weight="bold">Java Lab</text>
+<text x="84" y="283" font-size="32" font-weight="500">Small, reproducible Java experiments</text>
+</g>
+<rect x="82" y="326" width="607" height="219" rx="22" fill="#202723"/>
+<g font-family="Menlo" font-size="26">
+  <text x="114" y="376" fill="#ffac74" font-weight="bold">Which name does the logger get?</text>
+  <text x="114" y="430" fill="#f8f2e7">MethodHandles.lookup()</text>
+  <text x="114" y="469" fill="#f8f2e7">    .lookupClass()</text>
+  <text x="114" y="508" fill="#a8d7ba">    .getSimpleName()</text>
+</g>
+</svg>

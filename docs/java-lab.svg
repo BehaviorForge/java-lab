@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Java Lab — a coffee bean in a laboratory flask</title>
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="#f3eddf"/>
+  <g stroke="#282c29" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M51 31 V51 L22 94 Q15 107 31 107 H97 Q112 107 105 94 L77 51 V31 Z" fill="#f3eddf"/>
+    <path d="M39 69 Q51 62 65 68 Q79 74 89 69 L105 94 Q112 107 97 107 H31 Q15 107 22 94 Z" fill="#343a36"/>
+    <path d="M46 23 H82 Q86 23 86 28 Q86 33 82 33 H46 Q42 33 42 28 Q42 23 46 23 Z" fill="#c88656"/>
+    <path d="M61 43 V51 M58 58 L55 58" stroke-width="4"/>
+    <g transform="rotate(-35 64 87)">
+      <ellipse cx="64" cy="87" rx="16" ry="10" fill="#c88656" stroke="none"/>
+      <path d="M48 87 C62 77 66 97 80 87" stroke="#343a36" stroke-width="3.5"/>
+    </g>
+    <path d="M32 43 L24 39 M32 55 L23 57 M40 34 L37 26" stroke="#ae5029"/>
+  </g>
+</svg>
