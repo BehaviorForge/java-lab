@@ -1,7 +1,7 @@
 package com.github.behaviorforge.javalab.printlnatomicity;
 
 class LongLineWriter extends Thread {
-    static final String LINE = "[" + "A".repeat(262144) + "]";
+    static final String LINE = "[" + "A".repeat(256 * 1024) + "]";
     static final int LINE_COUNT = 16;
 
     @Override

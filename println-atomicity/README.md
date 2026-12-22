@@ -3,9 +3,11 @@
 [One thread](src/main/java/com/github/behaviorforge/javalab/printlnatomicity/LongLineWriter.java) prints 16 long lines, one call per line.
 
 ```java
-String line = "[" + "A".repeat(262144) + "]";
+String line = "[" + "A".repeat(256 * 1024) + "]";
 System.out.println(line);
 ```
+
+Why 256 KiB of A's? A line this long can take several OS writes, giving the other thread a chance to write between them.
 
 A second thread writes `<MARKER>` followed by a newline 10,000 times to the same stdout.
 The two runs differ in how this thread writes each marker.
