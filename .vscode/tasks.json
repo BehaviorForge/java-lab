@@ -25,6 +25,14 @@
       "args": ["compose", "run", "--rm", "--build", "--quiet-build", "java${input:jdk}"],
       "runOptions": { "reevaluateOnRerun": false },
       "problemMatcher": []
+    },
+    {
+      "label": "Java Lab: Println atomicity (full stdout, 8 MiB)",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "run", "--rm", "-T", "--build", "--quiet-build", "-e", "FULL_OUTPUT=true", "java${input:jdk}"],
+      "runOptions": { "reevaluateOnRerun": false },
+      "problemMatcher": []
     }
   ],
   "inputs": [

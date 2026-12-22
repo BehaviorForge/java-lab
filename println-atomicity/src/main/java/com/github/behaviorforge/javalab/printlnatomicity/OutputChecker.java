@@ -9,14 +9,21 @@ class OutputChecker {
             throw new IllegalArgumentException("Expected System.out.println or FileOutputStream.write");
         }
         String writer = args[0];
-        String output = new String(System.in.readAllBytes(), StandardCharsets.US_ASCII);
+        byte[] bytes = System.in.readAllBytes();
+        String output = new String(bytes, StandardCharsets.US_ASCII);
         verifyOutput(output);
 
         long intact = output.lines().filter(LongLineWriter.LINE::equals).count();
         boolean interrupted = intact < LongLineWriter.LINE_COUNT;
 
-        System.out.println("Java " + Runtime.version() + " | Marker writer: " + writer);
-        System.out.println("Line interruption detected: " + (interrupted ? "YES" : "NO"));
+        boolean fullOutput = Boolean.parseBoolean(System.getenv("FULL_OUTPUT"));
+        var report = fullOutput ? System.err : System.out;
+        report.println("Java " + Runtime.version() + " | Marker writer: " + writer);
+        if (fullOutput) {
+            System.out.write(bytes);
+            if (System.out.checkError()) throw new IllegalStateException("stdout failed");
+        }
+        report.println("Line interruption detected: " + (interrupted ? "YES" : "NO"));
         if (interrupted && writer.equals("System.out.println")) {
             throw new AssertionError("Two calls through System.out interleaved");
         }

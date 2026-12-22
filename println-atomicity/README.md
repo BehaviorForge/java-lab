@@ -15,7 +15,7 @@ The two runs differ in how this thread writes each marker.
 
 ## Run with Docker
 
-From the repository root on Linux or macOS with Docker Compose, run
+From `println-atomicity/` or the repository root on Linux or macOS, run
 
 ```bash
 docker compose run --rm --build java21
@@ -35,16 +35,28 @@ Java 21.0.9+10-LTS | Marker writer: FileOutputStream.write
 Line interruption detected: YES
 ```
 
-**YES** means a marker interrupted a line. The checker prints only the verdict
-for each writer. Here is a short excerpt captured directly from the pipe.
+**YES** means a marker interrupted a line. **NO** means all 16 lines arrived
+intact in this run. Thread scheduling and pipe buffering can change the result.
+
+## Inspect the full output
+
+To print every character from both writers (about 8 MiB), run
+
+```bash
+docker compose run --rm -T --build -e FULL_OUTPUT=true java21
+```
+
+Look for `A<MARKER>`. Here is a short excerpt from an actual run.
 
 ```text
 AAAAAAAA<MARKER>
 AAAAAAAA
 ```
 
-**NO** means all 16 lines arrived intact in this run. Try again. Thread scheduling
-and pipe buffering can change the result.
+The marker and its newline landed inside a single string. Your terminal may
+wrap long lines or discard earlier output. To search the complete stream, add
+`> /tmp/println-output.txt` to the command and open the file in an editor.
+The verdicts stay on stderr and describe the exact bytes printed in this run.
 
 ## Why can this happen?
 
@@ -78,6 +90,7 @@ use the instance monitor.
 
 [Open in GitHub Codespaces](https://codespaces.new/BehaviorForge/java-lab).
 Choose **Terminal → Run Task → Java Lab: Println atomicity** and select a JDK.
+Choose **Java Lab: Println atomicity (full stdout, 8 MiB)** for the full output.
 
 ## Run locally
 
@@ -92,3 +105,5 @@ set -o pipefail
 java -cp "$classes" $pkg.PrintlnMarkerWriter | java -cp "$classes" $pkg.OutputChecker System.out.println
 java -cp "$classes" $pkg.FileOutputStreamMarkerWriter | java -cp "$classes" $pkg.OutputChecker FileOutputStream.write
 ```
+
+For full output, add `FULL_OUTPUT=true` immediately after the pipe, before `java`.

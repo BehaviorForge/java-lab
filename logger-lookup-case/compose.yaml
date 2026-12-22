@@ -1,0 +1,21 @@
+x-build: &build
+  context: ..
+  dockerfile: logger-lookup-case/Dockerfile
+
+services:
+  java11:
+    build:
+      <<: *build
+      args: { JAVA_VERSION: "11" }
+  java17:
+    build:
+      <<: *build
+      args: { JAVA_VERSION: "17" }
+  java21:
+    build:
+      <<: *build
+      args: { JAVA_VERSION: "21" }
+  java25:
+    build:
+      <<: *build
+      args: { JAVA_VERSION: "25" }

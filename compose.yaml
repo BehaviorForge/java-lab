@@ -1,48 +1,19 @@
-x-build: &build
-  context: ./println-atomicity
-
-x-logger-build: &logger-build
-  context: .
-  dockerfile: logger-lookup-case/Dockerfile
+include:
+  - println-atomicity/compose.yaml
 
 services:
-  java11:
-    build:
-      <<: *build
-      args: { JAVA_VERSION: "11" }
-  java17:
-    build:
-      <<: *build
-      args: { JAVA_VERSION: "17" }
-  java21:
-    build:
-      <<: *build
-      args: { JAVA_VERSION: "21" }
-  java25:
-    build:
-      <<: *build
-      args: { JAVA_VERSION: "25" }
-
   logger11:
     profiles: [logger]
-    build:
-      <<: *logger-build
-      args: { JAVA_VERSION: "11" }
+    extends: { file: logger-lookup-case/compose.yaml, service: java11 }
   logger17:
     profiles: [logger]
-    build:
-      <<: *logger-build
-      args: { JAVA_VERSION: "17" }
-  logger21: &logger21
+    extends: { file: logger-lookup-case/compose.yaml, service: java17 }
+  logger21:
     profiles: [logger]
-    build:
-      <<: *logger-build
-      args: { JAVA_VERSION: "21" }
+    extends: { file: logger-lookup-case/compose.yaml, service: java21 }
   logger25:
     profiles: [logger]
-    build:
-      <<: *logger-build
-      args: { JAVA_VERSION: "25" }
+    extends: { file: logger-lookup-case/compose.yaml, service: java25 }
   logger:
-    <<: *logger21
     profiles: [default-logger]
+    extends: { file: logger-lookup-case/compose.yaml, service: java21 }

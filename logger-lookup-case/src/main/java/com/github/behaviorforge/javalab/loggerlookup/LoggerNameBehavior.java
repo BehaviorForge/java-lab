@@ -15,6 +15,9 @@ public final class LoggerNameBehavior {
         check(derived, "implementationLogger", derived.implementationLogger, DerivedLoggerCase.class);
 
         System.err.println("PASS 3/3. The same DerivedLoggerCase instance has two logger names.");
+        System.err.println();
+        System.err.println("Answer: lookupClass() returns the class that called MethodHandles.lookup().");
+        System.err.println("For baseLogger, that class is BaseLoggerCase even though the object is a DerivedLoggerCase.");
     }
 
     private static void check(Object instance, String field, Logger logger, Class<?> declaredIn) {

@@ -40,7 +40,7 @@ One thread prints a long line in a single `System.out.println(line)` call. Anoth
 
 With `System.out.println`, both threads use the same print stream. With `FileOutputStream.write`, the second thread writes directly to stdout and can interrupt a line.
 
-Look for `Line interruption detected: YES` in the [output](println-atomicity/README.md#example-output). A `NO` only describes this run.
+Look for `Line interruption detected: YES` in the [output](println-atomicity/README.md#example-output). A `NO` only describes this run. You can also [inspect the full stdout](println-atomicity/README.md#inspect-the-full-output).
 
 </details>
 
@@ -56,7 +56,15 @@ For a single experiment, use **Terminal → Run Task** and pick **Java Lab: Logg
 
 ## Run with Docker
 
-From the repository root, run either command with Docker Compose. Replace `21` with `11`, `17` or `25` to compare runtimes.
+Each experiment has its own `compose.yaml`. Inside either `logger-lookup-case/` or
+`println-atomicity/`, use the same commands to run one JDK or all four.
+
+```sh
+docker compose run --rm --build java21
+docker compose up --build
+```
+
+From the repository root, choose the experiment by service name. Replace `21` with `11`, `17` or `25` to compare runtimes.
 
 ```sh
 docker compose run --rm --build logger21

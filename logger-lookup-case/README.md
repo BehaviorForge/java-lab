@@ -7,14 +7,21 @@ in its abstract superclass, the other in the subclass. Both use the same express
 LoggerFactory.getLogger(MethodHandles.lookup().lookupClass())
 ```
 
-## Run from the repository root
+## Run the experiment
 
 [Open in GitHub Codespaces](https://codespaces.new/BehaviorForge/java-lab)
 and select **Terminal → Run Task → Java Lab: Logger lookup**.
 Pick Java 11, 17, 21 or 25. Use **Tasks: Rerun Last Task** to repeat the run
 on the same JDK after saving changes.
 
-With Docker Compose and no local JDK or Maven required, run
+Inside `logger-lookup-case/`, run one JDK or all four with Docker Compose.
+
+```bash
+docker compose run --rm --build java21
+docker compose up --build
+```
+
+From the repository root, use the logger service name instead.
 
 ```bash
 docker compose run --rm --build logger21
@@ -24,7 +31,7 @@ Choose `logger11`, `logger17`, `logger21` or `logger25`. The original `logger`
 service also runs Java 21. Docker caches the SLF4J dependencies separately
 and uses the selected JDK to compile and run the example.
 
-With JDK 11+ and Maven, run
+With JDK 11+ and Maven, run from the repository root
 
 ```bash
 mvn -pl logger-lookup-case test
@@ -50,6 +57,9 @@ DerivedLoggerCase.implementationLogger declared in DerivedLoggerCase
   Actual    com.github.behaviorforge.javalab.loggerlookup.DerivedLoggerCase
 [main] INFO com.github.behaviorforge.javalab.loggerlookup.DerivedLoggerCase - Message from DerivedLoggerCase.implementationLogger
 PASS 3/3. The same DerivedLoggerCase instance has two logger names.
+
+Answer: lookupClass() returns the class that called MethodHandles.lookup().
+For baseLogger, that class is BaseLoggerCase even though the object is a DerivedLoggerCase.
 ```
 
 [MethodHandles.lookup()](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/invoke/MethodHandles.html#lookup())
